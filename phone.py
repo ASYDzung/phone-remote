@@ -28,7 +28,7 @@ Usage:
     python3 phone.py settings              Pull down quick settings
     python3 phone.py wake                  Wake screen
     python3 phone.py ui                    Read screen as numbered element list
-    python3 phone.py tapon "Cài đặt"       Tap element by text or #number, then check screen
+    python3 phone.py tapon "Settings"       Tap element by text or #number, then check screen
     python3 phone.py find wifi             Find an element without tapping
     python3 phone.py wifi                  Show Wi-Fi IP and connection type
     python3 phone.py connect               Switch USB phone to Wi-Fi (tcpip 5555)
