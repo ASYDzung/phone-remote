@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 Phone Remote</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>📱 Phone Remote</h1>
+        </div>
+        <div class="header-center">
+            <select id="deviceSelect">
+                <option value="">-- Chọn thiết bị --</option>
+            </select>
+            <button onclick="refreshDevices()" class="btn-icon" title="Quét lại">🔄</button>
+        </div>
+        <div class="header-right">
+            <button id="scrcpyBtn" onclick="toggleScrcpy()" class="btn-scrcpy" title="Bật/tắt scrcpy (mượt)">
+                <span id="scrcpyIcon">🚀</span> scrcpy
+            </button>
+            <span id="statusDot" class="status-dot disconnected"></span>
+            <span id="statusText">Chưa kết nối</span>
+            <span id="fpsDisplay" class="fps-badge">0 FPS</span>
+        </div>
+    </header>
+
+    <main>
+        <!-- Left: Device Info -->
+        <aside class="panel panel-left" id="infoPanel">
+            <h3>📋 Thiết bị</h3>
+            <div id="deviceInfo" class="info-grid">
+                <p class="placeholder">Chưa kết nối thiết bị</p>
+            </div>
+
+            <h3>📡 Wi-Fi</h3>
+            <div class="wifi-area">
+                <div class="info-item full" style="margin-bottom:6px">
+                    <div class="label">Kết nối</div>
+                    <div class="value" id="wifiType">USB 🔌</div>
+                </div>
+                <div class="text-buttons">
+                    <button onclick="connectWifi()" class="btn-primary" id="wifiBtn">📡 Wi-Fi</button>
+                    <button onclick="returnUsb()" class="btn-sm">🔌 USB</button>
+                </div>
+            </div>
+
+            <h3>⚡ Thao tác nhanh</h3>
+            <div class="quick-actions">
+                <button onclick="apiPost('/api/notifications')" title="Thông báo">🔔</button>
+                <button onclick="apiPost('/api/quick-settings')" title="Cài đặt nhanh">⚙️</button>
+                <button onclick="apiPost('/api/screen-on')" title="Bật màn hình">☀️</button>
+                <button onclick="apiPost('/api/screen-off')" title="Tắt màn hình">🌙</button>
+                <button onclick="saveScreenshot()" title="Lưu ảnh màn hình">📸</button>
+                <button onclick="toggleRotation()" title="Xoay">🔄</button>
+            </div>
+
+            <h3>🌐 Mở URL</h3>
+            <div class="text-input-area">
+                <div class="url-row">
+                    <input type="text" id="urlInput" placeholder="google.com"
+                           onkeydown="if(event.key==='Enter')openUrl()">
+                    <button onclick="openUrl()" class="btn-primary">Mở</button>
+                </div>
+            </div>
+
+            <h3>⌨️ Nhập văn bản</h3>
+            <div class="text-input-area">
+                <textarea id="textInput" rows="2" placeholder="Gõ chữ ở đây..."></textarea>
+                <div class="text-buttons">
+                    <button onclick="sendText()" class="btn-primary">Gửi</button>
+                    <button onclick="apiPostJson('/api/key', {key:'enter'})" class="btn-sm">Enter</button>
+                    <button onclick="apiPostJson('/api/key', {key:'delete'})" class="btn-sm">⌫</button>
+                </div>
+            </div>
+
+            <h3>🎚️ Cài đặt</h3>
+            <div class="settings-area">
+                <label>Tốc độ làm mới:</label>
+                <input type="range" id="fpsSlider" min="1" max="10" value="3"
+                       oninput="setRefreshRate(this.value)">
+                <span id="fpsLabel">3 FPS</span>
+            </div>
+        </aside>
+
+        <!-- Center: Phone Screen -->
+        <section class="screen-area">
+            <div class="phone-frame" id="phoneFrame">
+                <div class="phone-notch"></div>
+                <div class="screen-container" id="screenContainer">
+                    <img id="screenImg" src="" alt="Phone Screen"
+                         draggable="false">
+                    <div id="touchIndicator" class="touch-indicator"></div>
+                    <div id="swipeLine" class="swipe-line"></div>
+                    <div id="scrcpyOverlay" class="scrcpy-overlay hidden">
+                        <p>🚀</p>
+                        <p><b>scrcpy đang chạy</b></p>
+                        <p>Xem cửa sổ "Phone Remote" trên màn hình</p>
+                        <p>Dùng chuột/bàn phím trực tiếp trên đó</p>
+                        <button onclick="toggleScrcpy()" class="btn-sm">Tắt scrcpy</button>
+                    </div>
+                    <div id="noDevice" class="no-device-overlay">
+                        <p>📱</p>
+                        <p>Kết nối điện thoại qua USB</p>
+                        <p>và bật USB Debugging</p>
+                        <button onclick="refreshDevices()" class="btn-primary">Quét thiết bị</button>
+                    </div>
+                </div>
+                <div class="phone-chin"></div>
+            </div>
+
+            <!-- Navigation bar below phone -->
+            <div class="nav-bar">
+                <button onclick="apiPostJson('/api/key',{key:'back'})" class="nav-btn" title="Quay lại">
+                    <span class="nav-icon">◀</span>
+                    <span class="nav-label">Back</span>
+                </button>
+                <button onclick="apiPostJson('/api/key',{key:'home'})" class="nav-btn nav-home" title="Trang chủ">
+                    <span class="nav-icon">●</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button onclick="apiPostJson('/api/key',{key:'recent'})" class="nav-btn" title="Gần đây">
+                    <span class="nav-icon">■</span>
+                    <span class="nav-label">Recent</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Right: Controls & Tabs -->
+        <aside class="panel panel-right">
+            <div class="tab-bar">
+                <button class="tab active" data-tab="controls">🎮 Điều khiển</button>
+                <button class="tab" data-tab="elements">📋 Phần tử</button>
+                <button class="tab" data-tab="apps">📦 Ứng dụng</button>
+                <button class="tab" data-tab="files">📁 Tệp</button>
+            </div>
+
+            <!-- Controls tab -->
+            <div class="tab-content active" id="tab-controls">
+                <h3>🔊 Âm lượng & Nguồn</h3>
+                <div class="control-row">
+                    <button onclick="apiPostJson('/api/key',{key:'volume_up'})" class="btn-ctrl">🔊 +</button>
+                    <button onclick="apiPostJson('/api/key',{key:'volume_down'})" class="btn-ctrl">🔉 −</button>
+                    <button onclick="apiPostJson('/api/key',{key:'mute'})" class="btn-ctrl">🔇</button>
+                    <button onclick="apiPostJson('/api/key',{key:'power'})" class="btn-ctrl btn-danger">⏻</button>
+                </div>
+
+                <h3>📱 Điều hướng</h3>
+                <div class="dpad">
+                    <button onclick="swipeDir('up')" class="dpad-btn dpad-up">▲</button>
+                    <button onclick="swipeDir('left')" class="dpad-btn dpad-left">◀</button>
+                    <button onclick="tapCenter()" class="dpad-btn dpad-center">OK</button>
+                    <button onclick="swipeDir('right')" class="dpad-btn dpad-right">▶</button>
+                    <button onclick="swipeDir('down')" class="dpad-btn dpad-down">▼</button>
+                </div>
+
+                <h3>⌨️ Phím tắt</h3>
+                <div class="control-row">
+                    <button onclick="apiPostJson('/api/key',{key:'tab'})" class="btn-ctrl">Tab</button>
+                    <button onclick="apiPostJson('/api/key',{key:'escape'})" class="btn-ctrl">Esc</button>
+                    <button onclick="apiPostJson('/api/key',{key:'search'})" class="btn-ctrl">🔍</button>
+                    <button onclick="apiPostJson('/api/key',{key:'camera'})" class="btn-ctrl">📷</button>
+                    <button onclick="apiPostJson('/api/key',{key:'menu'})" class="btn-ctrl">☰</button>
+                </div>
+            </div>
+
+            <!-- Elements tab -->
+            <div class="tab-content" id="tab-elements">
+                <div class="apps-toolbar">
+                    <button onclick="loadElements()" class="btn-primary">🔄 Đọc màn hình</button>
+                </div>
+                <div id="elementList" class="app-list">
+                    <p class="placeholder">Nhấn "Đọc" để xem danh sách phần tử</p>
+                </div>
+            </div>
+
+            <!-- Apps tab -->
+            <div class="tab-content" id="tab-apps">
+                <div class="apps-toolbar">
+                    <input type="text" id="appSearch" placeholder="Tìm ứng dụng..."
+                           oninput="filterApps()">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="thirdPartyOnly" checked
+                               onchange="loadApps()">
+                        Bên thứ 3
+                    </label>
+                </div>
+                <div id="appList" class="app-list">
+                    <p class="placeholder">Nhấn "Quét" để tải danh sách</p>
+                </div>
+                <div class="apps-footer">
+                    <button onclick="loadApps()" class="btn-primary">🔄 Quét</button>
+                    <label class="btn-primary upload-btn">
+                        📥 Cài APK
+                        <input type="file" accept=".apk" onchange="installApk(this)" hidden>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Files tab -->
+            <div class="tab-content" id="tab-files">
+                <div class="files-toolbar">
+                    <button onclick="navigateUp()" class="btn-icon">⬆️</button>
+                    <input type="text" id="currentPath" value="/sdcard/"
+                           onkeydown="if(event.key==='Enter')loadFiles()">
+                    <button onclick="loadFiles()" class="btn-icon">↩️</button>
+                </div>
+                <div id="fileList" class="file-list">
+                    <p class="placeholder">Nhấn ↩️ để xem tệp</p>
+                </div>
+                <div class="files-footer">
+                    <label class="btn-primary upload-btn">
+                        📤 Tải lên
+                        <input type="file" onchange="pushFile(this)" hidden>
+                    </label>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
