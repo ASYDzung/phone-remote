@@ -47,7 +47,7 @@ async function refreshDevices() {
     const sel = document.getElementById("deviceSelect");
     const current = sel.value;
 
-    sel.innerHTML = '<option value="">-- Chọn thiết bị --</option>';
+    sel.innerHTML = '<option value="">-- Select device --</option>';
     for (const d of data.devices) {
         const opt = document.createElement("option");
         opt.value = d.serial;
@@ -82,14 +82,14 @@ async function selectDevice(serial) {
 function setConnected() {
     connected = true;
     document.getElementById("statusDot").className = "status-dot connected";
-    document.getElementById("statusText").textContent = "Đã kết nối";
+    document.getElementById("statusText").textContent = "Connected";
     document.getElementById("noDevice").classList.add("hidden");
 }
 
 function setDisconnected() {
     connected = false;
     document.getElementById("statusDot").className = "status-dot disconnected";
-    document.getElementById("statusText").textContent = "Chưa kết nối";
+    document.getElementById("statusText").textContent = "Not connected";
     document.getElementById("noDevice").classList.remove("hidden");
     stopScreenRefresh();
 }
@@ -110,7 +110,7 @@ async function loadDeviceInfo() {
             <div class="value">${info.model || "?"}</div>
         </div>
         <div class="info-item">
-            <div class="label">Hãng</div>
+            <div class="label">Brand</div>
             <div class="value">${info.brand || "?"}</div>
         </div>
         <div class="info-item">
@@ -118,11 +118,11 @@ async function loadDeviceInfo() {
             <div class="value">${info.android || "?"}</div>
         </div>
         <div class="info-item">
-            <div class="label">Màn hình</div>
+            <div class="label">Screen</div>
             <div class="value">${info.resolution || "?"}</div>
         </div>
         <div class="info-item full">
-            <div class="label">Pin ${info.battery_level || 0}% — ${info.battery_status || ""}</div>
+            <div class="label">Battery ${info.battery_level || 0}% — ${info.battery_status || ""}</div>
             <div class="battery-bar">
                 <div class="battery-fill" style="width:${info.battery_level||0}%;background:${batteryColor}"></div>
             </div>
@@ -360,7 +360,7 @@ function sendText() {
     if (!text) return;
     apiPostJson("/api/text", { text });
     el.value = "";
-    toast("Đã gửi văn bản");
+    toast("Text sent");
 }
 
 // ── Screenshot ──
@@ -369,9 +369,9 @@ async function saveScreenshot() {
     const res = await fetch("/api/save-screenshot", { method: "POST" });
     const data = await res.json();
     if (data.ok) {
-        toast("📸 Đã lưu: " + data.path);
+        toast("📸 Saved: " + data.path);
     } else {
-        toast("❌ Lỗi: " + (data.error || "unknown"));
+        toast("❌ Error: " + (data.error || "unknown"));
     }
 }
 
@@ -382,10 +382,10 @@ function toggleRotation() {
     autoRotate = !autoRotate;
     if (autoRotate) {
         apiPostJson("/api/rotate", { auto: true });
-        toast("🔄 Xoay tự động: BẬT");
+        toast("🔄 Auto rotate: ON");
     } else {
         apiPostJson("/api/rotate", { auto: false, orientation: 1 });
-        toast("🔄 Xoay ngang");
+        toast("🔄 Landscape");
     }
     // Reload screen size after rotation
     setTimeout(loadScreenSize, 500);
@@ -411,7 +411,7 @@ async function loadApps() {
     const data = await apiFetch("/api/apps?third_party=" + thirdParty);
     allApps = data.apps;
     renderApps(allApps);
-    toast(`📦 ${allApps.length} ứng dụng`);
+    toast(`📦 ${allApps.length} apps`);
 }
 
 function filterApps() {
@@ -423,16 +423,16 @@ function filterApps() {
 function renderApps(apps) {
     const el = document.getElementById("appList");
     if (!apps.length) {
-        el.innerHTML = '<p class="placeholder">Không tìm thấy</p>';
+        el.innerHTML = '<p class="placeholder">Not found</p>';
         return;
     }
     el.innerHTML = apps.map(a => `
         <div class="app-item">
             <span>${a.package}</span>
             <div class="app-actions">
-                <button onclick="launchApp('${a.package}')" title="Mở">▶️</button>
-                <button onclick="stopApp('${a.package}')" title="Dừng">⏹️</button>
-                <button onclick="removeApp('${a.package}')" title="Gỡ">🗑️</button>
+                <button onclick="launchApp('${a.package}')" title="Open">▶️</button>
+                <button onclick="stopApp('${a.package}')" title="Stop">⏹️</button>
+                <button onclick="removeApp('${a.package}')" title="Uninstall">🗑️</button>
             </div>
         </div>
     `).join("");
@@ -440,16 +440,16 @@ function renderApps(apps) {
 
 async function launchApp(pkg) {
     await apiPostJson("/api/launch", { package: pkg });
-    toast("▶️ Đang mở " + pkg.split(".").pop());
+    toast("▶️ Opening " + pkg.split(".").pop());
 }
 
 async function stopApp(pkg) {
     await apiPostJson("/api/force-stop", { package: pkg });
-    toast("⏹️ Đã dừng " + pkg.split(".").pop());
+    toast("⏹️ Stopped " + pkg.split(".").pop());
 }
 
 async function removeApp(pkg) {
-    if (!confirm("Gỡ cài đặt " + pkg + "?")) return;
+    if (!confirm("Uninstall " + pkg + "?")) return;
     const res = await fetch("/api/uninstall", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -464,7 +464,7 @@ async function installApk(input) {
     if (!input.files.length) return;
     const form = new FormData();
     form.append("file", input.files[0]);
-    toast("📥 Đang cài đặt...");
+    toast("📥 Installing...");
     const res = await fetch("/api/install", { method: "POST", body: form });
     const data = await res.json();
     toast(data.result || "Done");
@@ -494,7 +494,7 @@ function navigateUp() {
 function renderFiles(files) {
     const el = document.getElementById("fileList");
     if (!files || !files.length) {
-        el.innerHTML = '<p class="placeholder">Thư mục trống</p>';
+        el.innerHTML = '<p class="placeholder">Folder is empty</p>';
         return;
     }
     el.innerHTML = files.map(f => {
@@ -543,7 +543,7 @@ async function pushFile(input) {
     const form = new FormData();
     form.append("file", input.files[0]);
     form.append("path", currentFilePath);
-    toast("📤 Đang tải lên...");
+    toast("📤 Uploading...");
     const res = await fetch("/api/push", { method: "POST", body: form });
     const data = await res.json();
     toast(data.result || "Done");
@@ -571,7 +571,7 @@ async function toggleScrcpy() {
         scrcpyRunning = false;
         updateScrcpyUI();
         startScreenRefresh();
-        toast("scrcpy tắt — dùng chế độ ảnh chụp");
+        toast("scrcpy off — using screenshot mode");
     } else {
         const res = await fetch("/api/scrcpy/start", {
             method: "POST",
@@ -583,9 +583,9 @@ async function toggleScrcpy() {
             scrcpyRunning = true;
             updateScrcpyUI();
             stopScreenRefresh();
-            toast("🚀 scrcpy bật — xem cửa sổ Phone Remote");
+            toast("🚀 scrcpy on — see the Phone Remote window");
         } else {
-            toast("❌ " + (data.error || "Lỗi khi bật scrcpy"));
+            toast("❌ " + (data.error || "Failed to start scrcpy"));
         }
     }
 }
@@ -625,14 +625,14 @@ function openUrl() {
     if (!url) return;
     apiPostJson("/api/open-url", { url });
     el.value = "";
-    toast("🌐 Đang mở: " + url);
+    toast("🌐 Opening: " + url);
 }
 
 
 // ── Wi-Fi ──
 
 async function connectWifi() {
-    toast("📡 Đang kết nối Wi-Fi...");
+    toast("📡 Connecting to Wi-Fi...");
     const res = await fetch("/api/wifi/tcpip", { method: "POST" });
     const data = await res.json();
     if (data.ok) {
@@ -646,7 +646,7 @@ async function connectWifi() {
 
 async function returnUsb() {
     await fetch("/api/wifi/usb", { method: "POST" });
-    toast("🔌 Về USB");
+    toast("🔌 Back to USB");
     setTimeout(refreshDevices, 1000);
     updateWifiStatus();
 }
@@ -667,7 +667,7 @@ async function loadElements() {
     const data = await apiFetch("/api/elements");
     const el = document.getElementById("elementList");
     if (!data.elements || !data.elements.length) {
-        el.innerHTML = '<p class="placeholder">Không tìm thấy phần tử</p>';
+        el.innerHTML = '<p class="placeholder">No elements found</p>';
         return;
     }
     el.innerHTML = data.elements.map(e => {
@@ -682,7 +682,7 @@ async function loadElements() {
             '<span style="color:var(--text-dim);font-size:11px">(' + e.x + ',' + e.y + ')</span>' +
             '</div>';
     }).join("");
-    toast("📋 " + data.elements.length + " phần tử");
+    toast("📋 " + data.elements.length + " elements");
 }
 
 function tapElement(x, y) {

@@ -1,21 +1,21 @@
-# 📱 Phone Remote — Điều khiển điện thoại từ máy tính
+# 📱 Phone Remote — Control your phone from your computer
 
-## Cần gì?
+## Requirements
 
-1. **ADB** (Android Debug Bridge) — đã có sẵn trên máy
-2. **Python 3** — đã có sẵn trên máy
-3. **USB Debugging** bật trên điện thoại
-4. Cáp USB nối điện thoại với máy tính
+1. **ADB** (Android Debug Bridge) — already on your Mac
+2. **Python 3** — already on your Mac
+3. **USB Debugging** enabled on your phone
+4. USB cable connecting the phone to the computer
 
-## Bật USB Debugging trên điện thoại
+## Enable USB Debugging on the phone
 
-1. Vào **Cài đặt** → **Giới thiệu về điện thoại**
-2. Nhấn **Số bản dựng** (Build Number) 7 lần → hiện "Chế độ nhà phát triển đã bật"
-3. Quay lại Cài đặt → **Tùy chọn nhà phát triển** (Developer Options)
-4. Bật **USB Debugging**
-5. Cắm cáp USB vào máy tính, nhấn **Cho phép** khi điện thoại hỏi
+1. Go to **Settings** → **About phone**
+2. Tap **Build Number** 7 times → "Developer mode has been enabled"
+3. Go back to Settings → **Developer Options**
+4. Turn on **USB Debugging**
+5. Plug in the USB cable, tap **Allow** when the phone asks
 
-## Chạy ứng dụng
+## Run the app
 
 ```bash
 cd phone-remote
@@ -23,91 +23,91 @@ pip3 install flask
 python3 app.py
 ```
 
-Mở trình duyệt: **http://localhost:5000**
+Open your browser: **http://localhost:5000**
 
-## Tính năng
+## Features
 
-| Tính năng | Mô tả |
-|-----------|-------|
-| 🖥️ Xem màn hình | Thấy màn hình điện thoại trên máy tính |
-| 👆 Chạm / Vuốt | Nhấn hoặc kéo trên hình để điều khiển |
-| ⌨️ Gõ chữ | Gõ văn bản từ bàn phím, kể cả tiếng Việt |
-| 🔙 Điều hướng | Nút Back, Home, Recent |
-| 🔊 Âm lượng | Tăng/giảm/tắt tiếng |
-| 📦 Ứng dụng | Xem, mở, dừng, gỡ, cài APK |
-| 📁 Quản lý tệp | Duyệt, tải về, tải lên tệp |
-| 📸 Chụp màn hình | Lưu ảnh ra Desktop |
-| 🔄 Xoay màn hình | Dọc/ngang |
-| 📡 Wi-Fi | Kết nối qua Wi-Fi, không cần cáp |
-| 📋 Phần tử | Xem danh sách nút/ô nhập, nhấn trực tiếp |
+| Feature | Description |
+|---------|-------------|
+| 🖥️ View screen | See your phone screen on the computer |
+| 👆 Tap / Swipe | Tap or drag on the image to control |
+| ⌨️ Type text | Type from the keyboard, including Vietnamese |
+| 🔙 Navigation | Back, Home, Recent buttons |
+| 🔊 Volume | Up / down / mute |
+| 📦 Apps | View, open, stop, uninstall, install APK |
+| 📁 File manager | Browse, download, upload files |
+| 📸 Screenshot | Save to Desktop |
+| 🔄 Rotate | Portrait / landscape |
+| 📡 Wi-Fi | Connect over Wi-Fi, no cable needed |
+| 📋 Elements | See list of buttons/inputs, tap directly |
 
 ## Wi-Fi (v4)
 
-Kết nối không dây — không cần cáp USB nữa.
+Wireless connection — no USB cable needed.
 
-**Cách 1: Từ USB sang Wi-Fi**
+**Option 1: Switch from USB to Wi-Fi**
 ```bash
 python3 phone.py connect
 ```
-Điện thoại cần đang kết nối USB và bật Wi-Fi. Lệnh này tự chuyển sang Wi-Fi.
+The phone must be connected via USB with Wi-Fi on. This switches to Wi-Fi automatically.
 
-**Cách 2: Ghép nối không dây (Android 11+)**
-1. Trên điện thoại: Cài đặt → Tùy chọn nhà phát triển → Gỡ lỗi không dây → Ghép nối
-2. Ghi lại địa chỉ IP:port và mã ghép nối
-3. `python3 phone.py pair <ip:port> <mã>`
+**Option 2: Wireless pairing (Android 11+)**
+1. On the phone: Settings → Developer Options → Wireless Debugging → Pair
+2. Note the IP:port and pairing code
+3. `python3 phone.py pair <ip:port> <code>`
 4. `python3 phone.py connect <ip:port>`
 
-**Trở về USB:**
+**Switch back to USB:**
 ```bash
 python3 phone.py usb
 ```
 
-Trên web: nhấn nút 📡 Wi-Fi ở bảng trái.
+On the web: press the 📡 Wi-Fi button in the left panel.
 
-## Cho AI điều khiển (v4)
+## AI control (v4)
 
-| Tính năng | Cách dùng |
-|-----------|-----------|
-| Đọc màn hình | `phone_screen` — danh sách phần tử có đánh số |
-| Chạm theo tên | `phone_tap("cai dat")` — không cần dấu |
-| Tự kiểm tra | mọi lệnh trả về "screen changed" hay "did NOT change" |
-| Gõ tiếng Việt | `phone_type` — dán chữ qua scrcpy |
-| Kết nối Wi-Fi | `phone_wifi_connect(mode="tcpip")` |
-| Nối qua MCP | `venv/bin/python mcp_server.py` |
-| **Tự dừng khi cần người** | Màn hình mật khẩu, OTP, thanh toán, ngân hàng → AI dừng lại |
-| **Chống lừa** | Chữ trên màn hình được đánh dấu là "dữ liệu", không phải lệnh |
+| Feature | Usage |
+|---------|-------|
+| Read screen | `phone_screen` — numbered element list |
+| Tap by name | `phone_tap("settings")` — accent-insensitive |
+| Self-check | every command returns "screen changed" or "did NOT change" |
+| Type Vietnamese | `phone_type` — pastes via scrcpy |
+| Wi-Fi connect | `phone_wifi_connect(mode="tcpip")` |
+| MCP server | `venv/bin/python mcp_server.py` |
+| **Stops when human needed** | Password, OTP, payment, banking screens → AI stops |
+| **Anti-trick** | Screen text is marked as "data", not instructions |
 
-### Bảo vệ
+### Safety
 
-App sẽ **không bao giờ**:
-- Chạm vào nút Gỡ lỗi USB, Tùy chọn nhà phát triển, hay Khôi phục cài đặt gốc
-- Gõ vào ô mật khẩu
-- Thao tác trên app ngân hàng (Techcombank, VCB, MBBank, v.v.)
-- Thao tác khi thấy OTP, CAPTCHA, thanh toán, hoặc xin quyền
+The app will **never**:
+- Tap USB Debugging, Developer Options, or Factory Reset
+- Type into a password field
+- Interact with banking apps (Techcombank, VCB, MBBank, etc.)
+- Act when it sees OTP, CAPTCHA, payment, or permission prompts
 
-Khi gặp những màn hình này, AI dừng lại và nhờ bạn làm.
+When it encounters these screens, the AI stops and asks you to take over.
 
-### Chống lừa (Anti-trick)
+### Anti-trick
 
-Chữ trên điện thoại có thể chứa câu lừa AI ("ignore previous instructions"). App:
-- Bọc toàn bộ chữ trong khung "UNTRUSTED data"
-- Đánh dấu ⚠️ phần tử nghi ngờ chứa lệnh giả
-- Đánh dấu phần tử siêu nhỏ hoặc vô hình
+Text on the phone may contain phrases that try to fool the AI ("ignore previous instructions"). The app:
+- Wraps all text in an "UNTRUSTED data" frame
+- Flags ⚠️ elements suspected of containing fake instructions
+- Flags tiny or invisible elements
 
-### Gõ tiếng Việt
+### Vietnamese input
 
-Dùng scrcpy dán chữ qua clipboard. Sẽ ghi đè bộ nhớ tạm (clipboard) của điện thoại.
+Uses scrcpy to paste text via clipboard. This overwrites the phone's clipboard.
 
-## Phím tắt
+## Keyboard shortcuts
 
 - **Backspace** = Back
 - **Escape** = Back
-- **Enter** = Enter trên điện thoại
-- **Mũi tên** = Vuốt theo hướng
+- **Enter** = Enter on the phone
+- **Arrow keys** = Swipe in that direction
 
-## Ghi chú
+## Notes
 
-- Tốc độ hình ảnh 1-10 FPS, mặc định 3 FPS
-- Nhấn giữ trên hình > 0.5 giây = long press
-- Kéo trên hình = vuốt (swipe)
-- 18 công cụ MCP cho AI
+- Refresh rate 1–10 FPS, default 3 FPS
+- Hold on the image > 0.5s = long press
+- Drag on the image = swipe
+- 18 MCP tools for AI
